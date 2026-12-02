@@ -24,16 +24,23 @@ export function productCategory(p) {
   if (tipo === 'mascota' || tipo === 'mascotas' || tipo === 'mascota_circular') return 'mascotas';
   return 'neutro';
 }
+import { normalizeProfile, toStoragePayload, validateProfile } from './profileSchema.js';
+
 export function profilePayload(p) {
-  const text = key => String(p[key] || '').trim();
-  if (!text('nombre') || !text('nombre_contacto') || !text('telefono_contacto')) throw new Error('Completa nombre, contacto y teléfono.');
-  if (!['safe','lost'].includes(p.estado_alerta)) throw new Error('Estado de alerta inválido.');
-  return Object.fromEntries(['nombre','raza_o_modelo','foto_url','audio_url','telefono_contacto','whatsapp_contacto','nombre_contacto','ciudad','mensaje_auxilio','alergias','cuidados_especiales','edad','comentarios_adicionales','tipo_sanguineo','enfermedades_condicion','nacionalidad','destino','estado_alerta'].map(k => [k, text(k)]));
+  // Acepta los perfiles previos, pero siempre devuelve el contrato canónico.
+  if (p?.estado_alerta && !['safe', 'lost'].includes(p.estado_alerta)) throw new Error('Estado de alerta inválido.');
+  const profile = normalizeProfile(p, p?.tipo || p?.categoria);
+  const message = validateProfile(profile);
+  if (message) throw new Error(message);
+  return toStoragePayload(profile);
 }
 export async function loadOwnedProducts(client) {
   const { data, error } = await client.rpc('vigio_mis_productos');
   if (error) throw new Error('No se pudieron cargar tus productos. Intenta actualizar.');
-  return Array.isArray(data) ? data.map(row=>({...row,perfil:{...(row.perfil||{}),...(row.datos_perfil||{})}})) : [];
+  return Array.isArray(data) ? data.map(row => ({
+    ...row,
+    perfil: normalizeProfile({ ...(row.perfil || {}), ...(row.datos_perfil || {}) }, row.tipo || row.tipo_producto),
+  })) : [];
 }
 export async function saveOwnedProfile(client, id, profile) {
   const { data, error } = await client.rpc('vigio_actualizar_perfil', { p_placa_id: id, p_datos: profilePayload(profile) });

@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
-import { loadPublicPlate, whatsappNumber } from '../lib/scanData';
+import { fetchPublicProfile, whatsappNumber } from '../lib/scanData';
 import { useAuth } from '../contexts/AuthContext';
+import PublicProfileCard from '../components/PublicProfileCard';
 
 export default function ScanPage() {
   const { code } = useParams();
@@ -14,6 +14,7 @@ export default function ScanPage() {
   const [gpsSent, setGpsSent] = useState(false);
   const [gpsSending, setGpsSending] = useState(false);
   const [errorNotice, setErrorNotice] = useState(null);
+  const scanRevision = useRef(0);
 
   // Estados interactivos para Restaurante
   const [copiedWifi, setCopiedWifi] = useState(false);
@@ -22,17 +23,19 @@ export default function ScanPage() {
   const [showMenuModal, setShowMenuModal] = useState(false);
 
   const fetchScanData = async () => {
+    const revision = ++scanRevision.current;
     setLoading(true); setErrorNotice(null); setIsUnactivated(false); setProfileData(null); setDeviceData(null); setGpsSent(false);
     try {
-      if (!supabase || !isSupabaseConfigured()) throw new Error('El servicio de placas no está disponible.');
-      const { device, profile } = await loadPublicPlate(supabase, code);
+      const { device, profile } = await fetchPublicProfile(code);
+      if (revision !== scanRevision.current) return;
       setDeviceData(device); setProfileData(profile); setIsUnactivated(!profile);
-    } catch (err) { setErrorNotice(err.message); }
-    finally { setLoading(false); }
+    } catch (err) { if (revision === scanRevision.current) setErrorNotice(err.message); }
+    finally { if (revision === scanRevision.current) setLoading(false); }
   };
 
   useEffect(() => {
     fetchScanData();
+    return () => { scanRevision.current++; };
   }, [code]);
 
   // Copiar clave Wi-Fi al portapapeles
@@ -59,7 +62,7 @@ export default function ScanPage() {
   // Handle GPS location dispatch
   const handleSendLocation = () => {
     if (!navigator.geolocation) { setErrorNotice('Este dispositivo no permite obtener la ubicación. Puedes llamar al contacto.'); return; }
-    const phone = whatsappNumber(profileData?.owner_whatsapp || profileData?.owner_telefono);
+    const phone = whatsappNumber(profileData?.contacto_principal_telefono || profileData?.owner_whatsapp || profileData?.owner_telefono);
     if (!phone) { setErrorNotice('No hay un número de contacto disponible.'); return; }
     setGpsSending(true); setErrorNotice(null);
     navigator.geolocation.getCurrentPosition(pos => {
@@ -88,6 +91,12 @@ export default function ScanPage() {
   // =========================================================================
   if (isUnactivated) {
     return <div className="min-h-[70vh] flex items-center justify-center p-6"><div className="max-w-md text-center space-y-4"><h1 className="text-2xl font-bold">Esta placa no tiene información disponible</h1><p className="text-zinc-400">El dueño puede completar sus datos desde su panel Vigio.</p></div></div>;
+  }
+
+  // Los perfiles Vigio estándar usan la misma ficha que se ve antes de guardar.
+  // Las rutas de restaurante antiguas continúan debajo de este bloque.
+  if (['mascota', 'persona', 'objeto'].includes(profileData?.tipo)) {
+    return <main className="min-h-screen bg-[#090a0b] px-4 py-8 text-white sm:py-12"><div className="mx-auto max-w-xl space-y-4">{errorNotice && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorNotice}</p>}<PublicProfileCard profile={profileData} onShareLocation={handleSendLocation} locationBusy={gpsSending} />{gpsSending && <p className="text-center text-sm text-slate-600">Obteniendo tu ubicación…</p>}{gpsSent && <p className="text-center text-sm font-medium text-emerald-700">Abriendo WhatsApp para compartir la ubicación.</p>}</div></main>;
   }
 
   // =========================================================================

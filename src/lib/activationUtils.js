@@ -17,6 +17,7 @@ export function validatePhoto(file) {
 }
 export function validateAudio(file) {
   if (!file) return 'Elige un archivo de audio.';
+  if (!Number.isFinite(file.size) || file.size <= 0) return 'El audio está vacío. Vuelve a grabarlo o elige otro archivo.';
   const type = String(file.type || '').toLowerCase().split(';')[0];
   if (!['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg'].includes(type)) return 'Elige un audio WEBM, OGG, M4A o MP3.';
   if (file.size > MAX_AUDIO_BYTES) return 'El audio debe pesar menos de 1 MB.';
@@ -33,7 +34,7 @@ export async function uploadVoiceAudio(client, userId, file) {
   const error = validateAudio(file);
   if (error) throw new Error(error);
   const path = `${userId}/audio-${crypto.randomUUID()}.${audioExtension(file)}`;
-  const result = await client.storage.from(AUDIO_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+  const result = await client.storage.from(AUDIO_BUCKET).upload(path, file, { contentType: file.type.split(';')[0].trim(), upsert: false });
   if (result.error) throw new Error('No se pudo guardar el audio. Intenta nuevamente.');
   return client.storage.from(AUDIO_BUCKET).getPublicUrl(path).data.publicUrl;
 }

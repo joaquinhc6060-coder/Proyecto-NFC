@@ -121,11 +121,6 @@ export default function BrandHero() {
 
       <div className="relative z-20 mx-auto flex w-[calc(100%-48px)] max-w-[1240px] flex-col items-center text-center">
         <div ref={textRef} className="flex max-w-4xl flex-col items-center space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-brand/40 bg-orange-brand/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-orange-brand shadow-[0_0_20px_rgba(255,90,38,0.25)] backdrop-blur-md">
-            <span className="h-2 w-2 animate-ping rounded-full bg-orange-brand" />
-            <span>Vigio · Ecosistema Inteligente NFC</span>
-          </div>
-
           <h1 className="text-4xl font-black leading-[1.05] tracking-[-0.035em] text-white drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)] sm:text-6xl lg:text-7xl">
             Un toque y{' '}
             <span className="bg-gradient-to-r from-teal-brand via-white to-orange-brand bg-clip-text text-transparent">

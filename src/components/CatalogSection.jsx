@@ -123,7 +123,6 @@ function ProductRow({ label, products }) {
 export default function CatalogSection({
   categoryIds,
   title = "Nuestro Catálogo.",
-  badge = "Catálogo Vigio",
   id = "catalogo"
 } = {}) {
   const visibleCategories = categoryIds
@@ -134,8 +133,7 @@ export default function CatalogSection({
     <section id={id} className="bg-[#07080a] px-6 py-24 text-white sm:py-32">
       <div className="mx-auto max-w-[1240px]">
         <div className="mb-12 border-b border-white/10 pb-8">
-          <span className="inline-flex rounded-full border border-orange-brand/35 bg-orange-brand/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-orange-brand">{badge}</span>
-          <h2 className="mt-4 text-3xl font-black tracking-[-0.035em] sm:text-5xl">{title}</h2>
+          <h2 className="text-3xl font-black tracking-[-0.035em] sm:text-5xl">{title}</h2>
         </div>
 
         {/* Las categorías visibles */}

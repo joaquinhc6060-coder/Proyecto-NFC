@@ -152,8 +152,7 @@ export default function ResenasSection() {
       {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />}
       <div className="mx-auto max-w-[1240px]">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-orange-brand sm:text-xs">{data.eyebrow}</p>
-          <h2 id="resenas-titulo" className="mt-3 text-[2rem] font-black leading-[1.05] tracking-[-0.035em] sm:text-5xl">{data.title}</h2>
+          <h2 id="resenas-titulo" className="text-[2rem] font-black leading-[1.05] tracking-[-0.035em] sm:text-5xl">{data.title}</h2>
           {resumen && (
             <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-orange-brand/30 bg-orange-brand/10 px-4 py-1.5 text-sm font-bold">
               <Star filled /> {resumen.texto}

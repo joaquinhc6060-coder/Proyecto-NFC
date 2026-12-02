@@ -6,7 +6,6 @@ export default function MascotasPage() {
     <div className="min-h-screen">
       <CatalogSection 
         categoryIds={['mascotas', 'packs']} 
-        badge="Vigio Mascotas"
         title="Catálogo Mascotas."
       />
     </div>

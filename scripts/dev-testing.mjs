@@ -24,8 +24,9 @@ if (!response.ok) {
 }
 
 const keys = await response.json();
-const serviceKey = keys.find((key) => key.name === 'service_role')?.api_key;
-if (typeof serviceKey !== 'string' || serviceKey.length < 100) {
+const serviceKey = keys.find((key) => key.name === 'service_role')?.api_key
+  || keys.find((key) => key.type === 'secret')?.api_key;
+if (typeof serviceKey !== 'string' || serviceKey.length < 30) {
   console.error('No se encontró una service-role válida para el proyecto Testing.');
   process.exit(1);
 }

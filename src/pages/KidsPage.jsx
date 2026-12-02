@@ -6,7 +6,6 @@ export default function KidsPage() {
     <div className="min-h-screen">
       <CatalogSection 
         categoryIds={['pulseras', 'packs']} 
-        badge="Vigio Pulseras"
         title="Catálogo Pulseras."
       />
     </div>

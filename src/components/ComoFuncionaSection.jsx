@@ -92,8 +92,7 @@ export default function ComoFuncionaSection() {
     <section id="como-funciona" aria-labelledby="como-funciona-titulo" className="bg-[#0c0d11] px-5 py-16 text-white sm:px-6 sm:py-24">
       <div className="mx-auto max-w-[1240px]">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-orange-brand sm:text-xs">{content.eyebrow}</p>
-          <h2 id="como-funciona-titulo" className="mt-3 text-[2rem] font-black leading-[1.05] tracking-[-0.035em] sm:text-5xl">{content.title}</h2>
+          <h2 id="como-funciona-titulo" className="text-[2rem] font-black leading-[1.05] tracking-[-0.035em] sm:text-5xl">{content.title}</h2>
           <p className="mt-3 text-[15px] text-zinc-300 sm:text-lg">{content.subtitle}</p>
         </div>
 

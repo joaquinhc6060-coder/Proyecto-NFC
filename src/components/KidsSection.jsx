@@ -16,11 +16,6 @@ export default function KidsSection() {
         
         {/* Section Header */}
         <div className="max-w-3xl mb-16 space-y-3">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-brand/15 border border-teal-brand/30 text-teal-brand text-xs font-mono font-bold uppercase tracking-widest">
-            <span className="w-2 h-2 rounded-full bg-teal-brand animate-pulse" />
-            <span>Vigio Kids · Seguridad Infantil NFC</span>
-          </div>
-
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-[-0.035em] leading-[1.05] uppercase">
             Seguridad activa en la muñeca. <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-orange-light to-orange-brand">

@@ -175,8 +175,7 @@ export default function NfcProductsSection() {
 
       <div className="relative z-10 mx-auto grid max-w-[1240px] items-center gap-6 px-5 pb-9 pt-11 sm:gap-9 sm:px-8 sm:pt-20 lg:grid-cols-[minmax(0,560px)_1fr] lg:gap-14 lg:py-24">
         <div ref={textRef} className="vigio-reveal text-center lg:text-left">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-orange-brand sm:text-xs">{content.eyebrow}</p>
-          <h2 id="nfc-productos-titulo" className="mt-3 font-black leading-[1.05] tracking-[-0.035em]" style={{ fontSize: 'clamp(2rem, 8.4vw, 3.9rem)' }}>
+          <h2 id="nfc-productos-titulo" className="font-black leading-[1.05] tracking-[-0.035em]" style={{ fontSize: 'clamp(2rem, 8.4vw, 3.9rem)' }}>
             {content.title} <span className="text-orange-brand">{content.titleHighlight}</span>
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-[14.5px] leading-relaxed text-zinc-100 sm:mt-4 sm:text-lg lg:mx-0">{content.description}</p>

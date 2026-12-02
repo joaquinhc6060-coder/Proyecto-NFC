@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import adminHandler from './api/vigio-admin.js'
 import pinActivationHandler from './api/vigio-pin-activation.js'
 import contactHandler from './api/vigio-contact.js'
+import scanHandler from './api/vigio-scan.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -15,6 +16,7 @@ export default defineConfig(({ mode }) => {
       name: 'vigio-admin-local-api',
       configureServer(server) {
         const serveApi = (path, handler) => server.middlewares.use(path, async (req, res) => {
+          req.query = Object.fromEntries(new URL(req.url, 'http://localhost').searchParams);
           res.status = code => { res.statusCode = code; return res; };
           res.json = value => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(value)); };
           let body = '';
@@ -38,6 +40,7 @@ export default defineConfig(({ mode }) => {
         });
         serveApi('/api/vigio-pin-activation', pinActivationHandler);
         serveApi('/api/vigio-contact', contactHandler);
+        serveApi('/api/vigio-scan', scanHandler);
       },
     }],
   };

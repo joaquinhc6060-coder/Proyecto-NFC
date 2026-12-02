@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import useSmoothScroll from './hooks/useSmoothScroll';
 import ScrollToTop from './components/ScrollToTop';
 import Navbar from './components/Navbar';
@@ -21,6 +21,12 @@ import AccountPage from './pages/AccountPage';
 import ProductPage from './pages/ProductPage';
 import FloatingCart from './components/FloatingCart';
 import FloatingSocials from './components/FloatingSocials';
+
+function StorefrontOverlays() {
+  const { pathname } = useLocation();
+  if (/^\/(p|scan)\//.test(pathname)) return null;
+  return <><FloatingCart /><FloatingSocials /></>;
+}
 
 export default function App() {
   // Initialize Lenis smooth scroll synchronized with GSAP
@@ -103,8 +109,7 @@ export default function App() {
           </Routes>
         </main>
 
-        <FloatingCart />
-        <FloatingSocials />
+        <StorefrontOverlays />
 
         {/* Global Footer */}
         <Footer />
