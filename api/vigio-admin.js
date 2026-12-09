@@ -66,28 +66,19 @@ return async function handler(req, res) {
       }
       return res.status(200).json({ devices });
     }
-    if (action === 'delete-batch' || action === 'delete-all') {
-      const all = action === 'delete-all';
-      if (!all && (typeof input.batch !== 'string' || !input.batch.trim() || input.batch.length > 50)) {
-        throw fail(400, 'Selecciona un lote válido.');
-      }
-      if (input.confirmation !== (all ? 'BORRAR TODO' : input.batch)) throw fail(400, 'La confirmación no coincide.');
-      let query = db.from('placas_vigio').delete({ count: 'exact' });
-      query = all ? query.not('id', 'is', null) : query.eq('lote', input.batch);
-      const { count, error } = await query;
-      if (error || !Number.isInteger(count)) throw fail(502, 'No se pudo confirmar el borrado. Actualiza el inventario antes de reintentar.');
-      return res.status(200).json({ count });
+    if (['delete', 'delete-batch', 'delete-all'].includes(action)) {
+      throw fail(409, 'La eliminación del inventario está deshabilitada. Usa Restablecer producto para reutilizarlo.');
     }
-    if (action === 'delete') {
-      if (!Array.isArray(input.ids) || input.ids.length < 1 || input.ids.length > 500 ||
+    if (action === 'reset') {
+      if (input.confirmation !== 'RESTABLECER' || !Array.isArray(input.ids) || input.ids.length < 1 || input.ids.length > 500 ||
           input.ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))) {
-        throw fail(400, 'Selecciona entre 1 y 500 placas válidas para eliminar.');
+        throw fail(400, 'Selecciona productos válidos y confirma escribiendo RESTABLECER.');
       }
-      const ids = [...new Set(input.ids)];
-      // One DELETE statement: related profiles follow the existing database cascade.
-      const { data, error } = await db.from('placas_vigio').delete().in('id', ids).select('id');
-      if (error) throw fail(502, 'No se pudo confirmar la eliminación en Supabase. Actualiza el inventario antes de reintentar.');
-      return res.status(200).json({ count: data.length, deletedIds: data.map(row => row.id) });
+      const { data, error } = await db.rpc('vigio_admin_reset_products', { p_ids: [...new Set(input.ids)] });
+      if (error || !data || !Array.isArray(data.resetIds) || data.count !== data.resetIds.length) {
+        throw fail(502, 'No se pudo confirmar el restablecimiento. Actualiza el inventario antes de reintentar.');
+      }
+      return res.status(200).json(data);
     }
     if (action === 'generate') {
       // A single INSERT is atomic. Retry only token collisions; never hide a DB failure.

@@ -76,7 +76,8 @@ export default function DidacticVideoSection() {
             {/* The Video: Autoplays on viewport entry, muted, loop, playsInline */}
             <video
               ref={videoRef}
-              src="/videos/nfc-didactico.mp4"
+              src="/videos/nfc-didactico-optimized.mp4"
+              preload="metadata"
               autoPlay
               muted
               loop

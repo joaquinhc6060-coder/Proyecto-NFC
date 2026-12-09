@@ -6,9 +6,9 @@ import { normalizeProfile, toStoragePayload, validateProfile } from '../lib/prof
 import { useAuth } from '../contexts/AuthContext';
 import ProfileForm from './ProfileForm';
 
-export default function OwnedProfileEditor({ product, onSaved, onCancel }) {
+export default function OwnedProfileEditor({ product, onSaved, onCancel, initialAlert = null }) {
   const { user } = useAuth();
-  const [form, setForm] = useState(() => normalizeProfile(product.perfil || {}, product.tipo || product.tipo_producto));
+  const [form, setForm] = useState(() => normalizeProfile({ ...product.perfil, ...(initialAlert ? { estado_alerta: initialAlert } : {}) }, product.tipo || product.tipo_producto));
   const [newPhoto, setNewPhoto] = useState('');
   const [removePhoto, setRemovePhoto] = useState(false);
   const [audioFile, setAudioFile] = useState(null);
@@ -51,6 +51,15 @@ export default function OwnedProfileEditor({ product, onSaved, onCancel }) {
         try { await deleteVoiceAudio(supabase, previousAudio, user.id); }
         catch { console.warn('[Vigio] Perfil guardado; limpieza del audio anterior pendiente.'); }
       }
+      if ((newPhoto || removePhoto) && form.foto_url) {
+        try {
+          const base = supabase.storage.from(PHOTO_BUCKET).getPublicUrl('').data.publicUrl;
+          if (form.foto_url.startsWith(base)) {
+            const oldPath = decodeURIComponent(form.foto_url.slice(base.length));
+            if (oldPath.startsWith(`${user.id}/`)) await supabase.storage.from(PHOTO_BUCKET).remove([oldPath]);
+          }
+        } catch { console.warn('[Vigio] Perfil guardado; limpieza de foto anterior pendiente.'); }
+      }
       await onSaved();
     } catch (cause) {
       if (uploadedAudioUrl && !profileSaved) { try { await deleteVoiceAudio(supabase, uploadedAudioUrl, user.id); } catch { /* conserva error */ } }
@@ -60,6 +69,8 @@ export default function OwnedProfileEditor({ product, onSaved, onCancel }) {
   };
 
   return <section className="rounded-3xl border border-orange-brand/20 bg-[#14151a] p-5 text-white shadow-xl shadow-black/20 sm:p-7">
+    <h3 className="mb-2 text-xl font-bold">{initialAlert === 'lost' ? 'Reportar extravío' : initialAlert === 'safe' ? 'Marcar a salvo' : 'Editar datos del perfil'}</h3>
+    <p className="mb-5 text-sm leading-relaxed text-zinc-400">{initialAlert ? 'Revisa el estado y los contactos. El cambio se aplicará a la ficha pública al pulsar Guardar cambios.' : 'Actualiza los datos y pulsa Guardar cambios para que aparezcan en la ficha pública.'}</p>
     {error && <p role="alert" className="mb-5 rounded-xl border border-red-400/25 bg-red-500/10 p-4 text-sm text-red-200">{error}</p>}
     {preparing && <p role="status" className="mb-4 text-sm text-zinc-400">Preparando foto…</p>}
     <ProfileForm profile={form} onChange={setForm} photoPreview={visiblePhoto} onPhotoSelected={choosePhoto} onPhotoRemove={() => { setNewPhoto(''); setRemovePhoto(true); }} audioUrl={removeAudio ? '' : (audioFile ? '' : form.audio_url)} onAudioSelected={file => { setAudioFile(file); setRemoveAudio(false); }} onAudioRemove={() => { setAudioFile(null); setRemoveAudio(true); }} disabled={saving || preparing} onAudioBusyChange={setAudioBusy} idPrefix={`profile-${product.id}`} />

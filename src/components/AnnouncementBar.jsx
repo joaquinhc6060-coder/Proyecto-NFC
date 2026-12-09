@@ -69,7 +69,7 @@ function Message({ message, onCopy, hidden }) {
   );
 }
 
-export default function AnnouncementBar() {
+export default function AnnouncementBar({ enabled = true }) {
   const [closed, setClosed] = useState(wasClosedRecently);
   const [paused, setPaused] = useState(false);
   const [toast, setToast] = useState('');
@@ -81,12 +81,12 @@ export default function AnnouncementBar() {
 
   // El menú y el hero leen --vigio-bar-h; al cerrar la barra vuelve a 0.
   useLayoutEffect(() => {
-    document.documentElement.dataset.announcement = closed ? 'closed' : 'open';
-  }, [closed]);
+    document.documentElement.dataset.announcement = closed || !enabled ? 'closed' : 'open';
+  }, [closed, enabled]);
 
   // Movimiento reducido: un mensaje a la vez, con fundido cada 4 segundos.
   useEffect(() => {
-    if (closed || !reduceMotion) return undefined;
+    if (closed || !enabled || !reduceMotion) return undefined;
     let fadeTimer;
     const interval = setInterval(() => {
       setVisible(false);
@@ -96,11 +96,11 @@ export default function AnnouncementBar() {
       }, 300);
     }, ROTATE_MS);
     return () => { clearInterval(interval); clearTimeout(fadeTimer); };
-  }, [closed, reduceMotion]);
+  }, [closed, enabled, reduceMotion]);
 
   useEffect(() => () => { clearTimeout(resumeTimer.current); clearTimeout(toastTimer.current); }, []);
 
-  if (closed) return null;
+  if (closed || !enabled) return null;
 
   const handleCopy = async () => {
     const ok = await copyToClipboard(DISCOUNT_CODE);

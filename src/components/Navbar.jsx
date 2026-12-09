@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { CHRISTMAS_PREVIEW } from '../data/seasonal';
+import { ChristmasLights } from './ChristmasDecor';
 
 export default function Navbar() {
   const { user, signOut } = useAuth();
@@ -8,6 +10,7 @@ export default function Navbar() {
   const [profileOpen, setProfileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const storefront = ['/', '/pagina_principal', '/mascotas', '/animales', '/pulseras', '/kids', '/ninos', '/contacto'].includes(location.pathname.replace(/\/$/, '') || '/') || /^\/producto\/[^/]+\/?$/.test(location.pathname);
 
   const closeMenu = () => { setIsOpen(false); setProfileOpen(false); };
   const displayName = user?.user_metadata?.nombre_completo || user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || '';
@@ -21,7 +24,9 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="sticky top-[var(--vigio-bar-h,0px)] z-50 bg-[#07080a]/95 backdrop-blur-xl text-white border-b border-white/10 transition-colors">
+    <>
+    <div className="h-[72px] shrink-0" aria-hidden="true" />
+    <header className="fixed inset-x-0 top-[var(--vigio-bar-h,0px)] z-50 bg-[#07080a]/95 backdrop-blur-xl text-white border-b border-white/10 transition-colors">
       <div className="max-w-[1340px] w-[calc(100%-48px)] mx-auto flex items-center justify-between h-[72px]">
         
         {/* Full Left: Brand Logo + Menu Options together */}
@@ -109,6 +114,8 @@ export default function Navbar() {
           </div>
         </nav>
       )}
+      {CHRISTMAS_PREVIEW && storefront && !isOpen && <div className="vigio-christmas-nav-lights"><ChristmasLights /></div>}
     </header>
+    </>
   );
 }

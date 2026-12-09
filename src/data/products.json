@@ -10,8 +10,7 @@
     },
     {
       "id": "packs",
-      "label": "Packs",
-      "notice": "El código VIGIO10 no es acumulable con packs."
+      "label": "Packs"
     }
   ],
   "products": [
@@ -20,7 +19,7 @@
       "name": "Placa NFC Vigio · Negra",
       "category": "mascotas",
       "categoryLabel": "Mascotas",
-      "price": 12990,
+      "price": 14990,
       "badge": "NUEVO",
       "badgeStyle": "orange",
       "cardImages": [
@@ -117,7 +116,7 @@
       "name": "Placa NFC Vigio · Azul",
       "category": "mascotas",
       "categoryLabel": "Mascotas",
-      "price": 12990,
+      "price": 14990,
       "badge": "NUEVO",
       "badgeStyle": "sky",
       "cardImages": [
@@ -214,7 +213,7 @@
       "name": "Pulsera NFC Vigio",
       "category": "pulseras",
       "categoryLabel": "Pulseras",
-      "price": 12990,
+      "price": 14990,
       "badge": "NUEVO",
       "badgeStyle": "orange",
       "cardImages": [
@@ -301,8 +300,8 @@
       "name": "Pack Dúo",
       "category": "packs",
       "categoryLabel": "Packs",
-      "price": 22990,
-      "regularPrice": 25980,
+      "price": 24990,
+      "regularPrice": 29980,
       "units": 2,
       "includes": [
         "1 placa NFC Vigio",
@@ -398,11 +397,11 @@
     },
     {
       "id": "pack-familia",
-      "name": "Pack Familia",
+      "name": "Pack Familiar",
       "category": "packs",
       "categoryLabel": "Packs",
-      "price": 43990,
-      "regularPrice": 51960,
+      "price": 44990,
+      "regularPrice": 59960,
       "units": 4,
       "includes": [
         "2 placas NFC Vigio",
@@ -506,8 +505,8 @@
       "name": "Pack Manada",
       "category": "packs",
       "categoryLabel": "Packs",
-      "price": 62990,
-      "regularPrice": 77940,
+      "price": 62910,
+      "regularPrice": 89940,
       "units": 6,
       "includes": [
         "4 placas NFC Vigio",

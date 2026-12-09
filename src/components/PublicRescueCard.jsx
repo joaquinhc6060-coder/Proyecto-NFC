@@ -24,7 +24,7 @@ export default function PublicRescueCard({ profile: rawProfile, audioPreview = '
   const fields = visibleProfileFields(profile).filter(([key]) => !['nombre', 'grupo_sanguineo', 'alergias', 'mensaje_retorno'].includes(key));
   const audio = audioPreview || profile.audio_url;
   const voiceAuthorLabel = emergencyContactLabel(profile);
-  return <article className="overflow-hidden rounded-[30px] border border-orange-brand/20 bg-[#111216] text-white shadow-[0_20px_70px_rgba(0,0,0,0.3)]">
+  return <article className={'overflow-hidden rounded-[30px] border border-orange-brand/20 bg-[#111216] text-white shadow-[0_20px_70px_rgba(0,0,0,0.3)]' + (profile.estado_alerta === 'lost' ? ' vigio-profile-lost' : '')}>
     <header className="relative isolate min-h-64 overflow-hidden bg-[#241610] sm:min-h-80">
       {profile.foto_url && <img src={profile.foto_url} alt={profile.nombre} className="absolute inset-0 -z-20 h-full w-full object-cover object-[center_35%]" />}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#111216] via-black/20 to-black/20" />

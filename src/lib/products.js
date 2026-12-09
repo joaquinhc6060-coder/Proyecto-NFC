@@ -1,7 +1,8 @@
 import catalog from '../data/products.json';
+import { applyPromotion } from './pricing';
 
 export const CATEGORIES = catalog.categories;
-export const PRODUCTS = catalog.products;
+export const PRODUCTS = catalog.products.map(product => applyPromotion(product));
 
 const byId = new Map(PRODUCTS.map(product => [product.id, product]));
 
@@ -13,7 +14,12 @@ export const formatCLP = value => `$${Math.round(value).toLocaleString('es-CL')}
 
 // Ahorro y precio por unidad se calculan desde el JSON para que nunca queden desalineados.
 export const savingsOf = product => (product.regularPrice ? product.regularPrice - product.price : 0);
-export const unitPriceOf = product => (product.units ? Math.round(product.price / product.units) : product.price);
+export const unitPriceOf = product => (product.units ? product.price / product.units : product.price);
+
+export const formatUnitPrice = product => {
+  const value = unitPriceOf(product);
+  return `$${value.toLocaleString('es-CL', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
+};
 
 // Caras del visor giratorio: /assets/products/<carpeta>/{frente,reverso}.webp.
 // La carpeta sigue al color elegido (imagesFrom), así el visor cambia con el color.

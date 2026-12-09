@@ -14,7 +14,9 @@
     "test:account": "node --test tests/account.test.mjs",
     "test:products": "node --test tests/products.test.mjs",
     "test:resenas": "node --test tests/resenas.test.mjs",
-    "test": "node --test tests/admin.test.mjs tests/activation.test.mjs tests/account.test.mjs tests/products.test.mjs tests/resenas.test.mjs tests/public-profile.test.mjs"
+    "backup": "node scripts/backup-production.mjs",
+    "backup:verify": "node scripts/backup-production.mjs --verify",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -29,6 +31,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.4",
+    "standardwebhooks": "^1.4.2",
     "three": "^0.186.1"
   },
   "devDependencies": {

@@ -4,7 +4,7 @@ import ProductViewer360 from '../components/product/ProductViewer360';
 import ProductImage from '../components/product/ProductImage';
 import ProductCardImage from '../components/product/ProductCardImage';
 import { Accordion, ColorSelector, QuantityControl } from '../components/product/ProductControls';
-import { displayProductName, facesFor, formatCLP, getProduct, savingsOf } from '../lib/products';
+import { displayProductName, facesFor, formatCLP, formatUnitPrice, getProduct, savingsOf } from '../lib/products';
 import { useCart } from '../contexts/CartContext';
 
 // Galería definida en products.json ("gallery"): visor giratorio, imagen compuesta del pack
@@ -36,15 +36,17 @@ const STEPS = [
 ];
 
 function Price({ product, large = false }) {
-  const isPack = Boolean(product.regularPrice);
+  const hasDiscount = Boolean(product.regularPrice);
   return (
     <div>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        {isPack && <span className="text-base text-zinc-500 line-through">{formatCLP(product.regularPrice)}</span>}
+        {hasDiscount && <del className="text-base text-zinc-500">{formatCLP(product.regularPrice)}</del>}
         <span className={`font-black text-orange-brand ${large ? 'text-3xl sm:text-4xl' : 'text-lg'}`}>{formatCLP(product.price)}</span>
         <span className="text-sm font-medium text-zinc-400">CLP</span>
       </div>
-      {isPack && large && (
+      {product.units > 1 && <p className="mt-2 text-sm font-semibold text-zinc-300">{formatUnitPrice(product)} por unidad · {product.units} unidades</p>}
+      {product.promotion && <p className="mt-2 text-sm font-semibold text-orange-light">Oferta de diciembre · Hasta el 31/12</p>}
+      {hasDiscount && large && (
         <div className="mt-3 flex flex-wrap gap-2">
           <span className="rounded-full bg-orange-brand/15 px-3 py-1 text-xs font-black text-orange-brand">Ahorras {formatCLP(savingsOf(product))}</span>
           {product.freeShipping && <span className="rounded-full bg-teal-brand/15 px-3 py-1 text-xs font-black text-teal-brand">Envío gratis</span>}

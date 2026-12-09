@@ -66,9 +66,14 @@ function QuoteForm() {
 
   const sendQuote = event => {
     event.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !validPhone(form.phone)) { setError('Completa nombre, correo electrónico y un teléfono chileno válido.'); return; }
+    if (!form.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) || !validPhone(form.phone)) { setError('Completa nombre, correo electrónico y un teléfono chileno válido.'); return; }
     const lines = [
       'Hola Vigio, quiero solicitar una cotización:',
+      '',
+      `Nombre: ${form.name.trim()}`,
+      `Correo: ${form.email.trim()}`,
+      `Teléfono: +${normalizePhone(form.phone)}`,
+      ...(form.address.trim() ? [`Dirección o comuna: ${form.address.trim()}`] : []),
       '',
       ...items.map(item => `• ${displayProductName(item.product, item.colorId, { includeColor: true })} × ${item.quantity} — ${formatCLP(item.product.price * item.quantity)}`),
       '',
@@ -78,8 +83,8 @@ function QuoteForm() {
       '',
       `#${quoteNumber()}`,
     ];
-    const popup = window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
-    if (!popup) { setError('Tu navegador bloqueó WhatsApp. Permite ventanas emergentes e inténtalo nuevamente.'); return; }
+    // Same-tab navigation works on mobile and does not misread noopener's null return.
+    window.location.assign(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`);
     setError('');
   };
 

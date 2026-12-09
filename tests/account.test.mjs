@@ -5,6 +5,8 @@ import {loadPublicPlate,whatsappNumber} from '../src/lib/scanData.js';
 import {normalizeProfile,toStoragePayload} from '../src/lib/profileSchema.js';
 test('login only returns to internal account and plate routes',()=>{
  assert.equal(safeAccountReturn('/panel?producto=123'),'/panel?producto=123');
+ assert.equal(safeAccountReturn('/activar/vgAb123xyz'),'/activar/vgAb123xyz');
+ assert.equal(safeAccountReturn('/activar/invalid/token'),'/panel');
  for(const value of ['https://evil.test','//evil.test','/\\evil.test','javascript:alert(1)','/admin-master'])assert.equal(safeAccountReturn(value),'/panel');
 });
 test('portal activation opens the same PIN-protected plate flow without changing token case',()=>{

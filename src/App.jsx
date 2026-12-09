@@ -1,24 +1,26 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import useSmoothScroll from './hooks/useSmoothScroll';
 import ScrollToTop from './components/ScrollToTop';
 import Navbar from './components/Navbar';
 import AnnouncementBar from './components/AnnouncementBar';
+import { ChristmasRibbon } from './components/ChristmasDecor';
+import { CHRISTMAS_PREVIEW } from './data/seasonal';
 import Footer from './components/Footer';
 
 // Pages
-import HomePage from './pages/HomePage';
-import MascotasPage from './pages/MascotasPage';
-import KidsPage from './pages/KidsPage';
-import LoginPage from './pages/LoginPage';
-import ContactoPage from './pages/ContactoPage';
-import ScanPage from './pages/ScanPage';
-import VigioAdminMasterPage from './pages/VigioAdminMasterPage';
+const HomePage = lazy(() => import('./pages/HomePage'));
+const MascotasPage = lazy(() => import('./pages/MascotasPage'));
+const KidsPage = lazy(() => import('./pages/KidsPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const ContactoPage = lazy(() => import('./pages/ContactoPage'));
+const ScanPage = lazy(() => import('./pages/ScanPage'));
+const VigioAdminMasterPage = lazy(() => import('./pages/VigioAdminMasterPage'));
 import { AuthProvider } from './contexts/AuthContext';
-import AccountRoute from './components/AccountRoute';
-import ActivateProductPage from './pages/ActivateProductPage';
-import AccountPage from './pages/AccountPage';
-import ProductPage from './pages/ProductPage';
+const AccountRoute = lazy(() => import('./components/AccountRoute'));
+const ActivateProductPage = lazy(() => import('./pages/ActivateProductPage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
+const ProductPage = lazy(() => import('./pages/ProductPage'));
 import FloatingCart from './components/FloatingCart';
 import FloatingSocials from './components/FloatingSocials';
 
@@ -26,6 +28,15 @@ function StorefrontOverlays() {
   const { pathname } = useLocation();
   if (/^\/(p|scan)\//.test(pathname)) return null;
   return <><FloatingCart /><FloatingSocials /></>;
+}
+
+function StorefrontAnnouncement() {
+  const { pathname } = useLocation();
+  // Paused until the next promotional campaign.
+  const promotionEnabled = false;
+  const storefront = ['/', '/pagina_principal', '/mascotas', '/animales', '/pulseras', '/kids', '/ninos', '/contacto'].includes(pathname.replace(/\/$/, '') || '/') || /^\/producto\/[^/]+\/?$/.test(pathname);
+  if (CHRISTMAS_PREVIEW) return <ChristmasRibbon enabled={storefront} />;
+  return <AnnouncementBar enabled={promotionEnabled && storefront} />;
 }
 
 export default function App() {
@@ -48,14 +59,14 @@ export default function App() {
         </a>
 
         {/* Barra de anuncios fija sobre el menú */}
-        <AnnouncementBar />
+        <StorefrontAnnouncement />
 
         {/* Floating Glass Navbar with Routing Links */}
         <Navbar />
 
         {/* Dynamic Route Pages */}
         <main id="main-content" className="flex-1">
-          <Routes>
+          <Suspense fallback={<div role="status" className="min-h-[50vh] grid place-items-center text-zinc-300">Cargando…</div>}><Routes>
             {/* 1. Página Principal (Master Brand Portal & Autonomous Autoplay Video) */}
             <Route path="/" element={<HomePage />} />
             <Route path="/pagina_principal" element={<HomePage />} />
@@ -106,7 +117,7 @@ export default function App() {
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          </Routes></Suspense>
         </main>
 
         <StorefrontOverlays />

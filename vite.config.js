@@ -12,6 +12,16 @@ export default defineConfig(({ mode }) => {
     if (!process.env[name] && env[name]) process.env[name] = env[name];
   }
   return {
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('/node_modules/@supabase/')) return 'supabase';
+            if (id.includes('/node_modules/gsap/') || id.includes('/node_modules/lenis/')) return 'animation';
+          },
+        },
+      },
+    },
     plugins: [react(), {
       name: 'vigio-admin-local-api',
       configureServer(server) {

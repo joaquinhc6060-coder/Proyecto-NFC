@@ -90,52 +90,32 @@ test('database failures are errors; only collisions retry atomically', async () 
   assert.equal(failure.statusCode, 502); assert.ok(!failure.body.count);
 });
 
-const deleteId = '12345678-1234-1234-1234-123456789abc';
-test('delete rejects empty, oversized and invalid selections before accessing the database', async () => {
-  for (const ids of [undefined, [], [null], [''], ['id'], [deleteId, 'invalid'], Array(501).fill(deleteId)]) {
-    const res = await request({ action: 'delete', ids }, { client: { from() { assert.fail('Invalid selection reached database'); } } });
+const resetId = '12345678-1234-1234-1234-123456789abc';
+test('reset requires an authenticated admin and explicit typed confirmation', async () => {
+  assert.equal((await request({ action: 'reset' }, { authenticated: false })).statusCode, 401);
+  for (const payload of [ {}, { ids: [resetId] }, { ids: [], confirmation: 'RESTABLECER' },
+    { ids: ['invalid'], confirmation: 'RESTABLECER' }, { ids: Array(501).fill(resetId), confirmation: 'RESTABLECER' } ]) {
+    const res = await request({ action: 'reset', ...payload }, { client: { rpc() { assert.fail('Invalid reset reached database'); } } });
     assert.equal(res.statusCode, 400);
   }
 });
-test('delete removes only explicit IDs in one database statement and reports confirmed rows', async () => {
+test('reset uses one atomic RPC scoped to unique explicit IDs', async () => {
   let calls = 0;
-  const res = await request({ action: 'delete', ids: [deleteId, deleteId] }, { client: { from(table) {
-    assert.equal(table, 'placas_vigio');
-    return { delete() { calls++; return this; }, in(column, ids) { assert.equal(column, 'id'); assert.deepEqual(ids, [deleteId]); return this; },
-      async select(columns) { assert.equal(columns, 'id'); return { data: [{ id: deleteId }], error: null }; } };
-  } } });
-  assert.equal(calls, 1); assert.equal(res.statusCode, 200);
-  assert.deepEqual(res.body, { count: 1, deletedIds: [deleteId] });
+  const res = await request({ action: 'reset', ids: [resetId, resetId], confirmation: 'RESTABLECER' }, { client: {
+    async rpc(name, params) { calls++; assert.equal(name, 'vigio_admin_reset_products');
+      assert.deepEqual(params, { p_ids: [resetId] }); return { data: { count: 1, resetIds: [resetId] }, error: null }; }
+  } });
+  assert.equal(calls, 1); assert.equal(res.statusCode, 200); assert.deepEqual(res.body.resetIds, [resetId]);
 });
-test('delete reports database failures without claiming success', async () => {
-  const res = await request({ action: 'delete', ids: [deleteId] }, { client: { from: () => ({ delete() { return this; }, in() { return this; }, select: async () => ({ data: null, error: { code: '23503' } }) }) } });
-  assert.equal(res.statusCode, 502); assert.equal(res.body.count, undefined);
-});
-
-test('bulk delete validates scope and typed confirmation before accessing database', async () => {
-  for (const body of [
-    { action: 'delete-all' }, { action: 'delete-all', confirmation: 'wrong' },
-    { action: 'delete-batch', batch: '', confirmation: '' },
-    { action: 'delete-batch', batch: 'LOTE', confirmation: 'OTHER' },
-    { action: 'delete-batch', batch: 'x'.repeat(51), confirmation: 'x'.repeat(51) },
-  ]) {
-    const res = await request(body, { client: { from() { assert.fail('Invalid bulk deletion reached database'); } } });
-    assert.equal(res.statusCode, 400);
+test('reset never claims success on database failure or malformed result', async () => {
+  for (const result of [{ data: null, error: { code: 'P0001' } }, { data: { count: 2, resetIds: [resetId] }, error: null }]) {
+    const res = await request({ action: 'reset', ids: [resetId], confirmation: 'RESTABLECER' }, { client: { rpc: async () => result } });
+    assert.equal(res.statusCode, 502); assert.equal(res.body.count, undefined);
   }
 });
-test('bulk delete uses exact batch equality or explicit all scope and counts beyond return limits', async () => {
-  for (const all of [false, true]) {
-    let calls = 0;
-    const query = {
-      delete(options) { assert.deepEqual(options, { count: 'exact' }); calls++; return this; },
-      async eq(column, value) { assert.equal(all, false); assert.equal(column, 'lote'); assert.equal(value, 'LOTE-1'); return { count: 1501, error: null }; },
-      async not(column, operator, value) { assert.equal(all, true); assert.deepEqual([column, operator, value], ['id', 'is', null]); return { count: 2000, error: null }; },
-    };
-    const res = await request({ action: all ? 'delete-all' : 'delete-batch', batch: 'LOTE-1', confirmation: all ? 'BORRAR TODO' : 'LOTE-1' }, { client: { from(table) { assert.equal(table, 'placas_vigio'); return query; } } });
-    assert.equal(res.statusCode, 200); assert.equal(res.body.count, all ? 2000 : 1501); assert.equal(calls, 1);
+test('permanent inventory deletion is disabled even for administrators', async () => {
+  for (const action of ['delete', 'delete-batch', 'delete-all']) {
+    const res = await request({ action, ids: [resetId], confirmation: 'BORRAR TODO' }, { client: { from() { assert.fail('Deletion reached database'); } } });
+    assert.equal(res.statusCode, 409);
   }
-});
-test('bulk delete database failure never claims success', async () => {
-  const res = await request({ action: 'delete-all', confirmation: 'BORRAR TODO' }, { client: { from: () => ({ delete() { return this; }, not: async () => ({ count: null, error: { code: '23503' } }) }) } });
-  assert.equal(res.statusCode, 502); assert.equal(res.body.count, undefined);
 });

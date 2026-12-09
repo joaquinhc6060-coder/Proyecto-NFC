@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchPublicProfile, whatsappNumber } from '../lib/scanData';
 import { useAuth } from '../contexts/AuthContext';
 import PublicProfileCard from '../components/PublicProfileCard';
+import ProductActivationWelcome from '../components/ProductActivationWelcome';
 
 export default function ScanPage() {
   const { code } = useParams();
@@ -78,7 +79,7 @@ export default function ScanPage() {
       <div className="min-h-[85vh] flex flex-col items-center justify-center bg-[#07080a] text-white p-6">
         <div className="w-12 h-12 border-4 border-teal-brand border-t-transparent rounded-full animate-spin mb-4" />
         <p className="font-mono text-sm tracking-wider text-muted-light uppercase">
-          Leyendo telemetría NFC del dispositivo...
+          Abriendo tu Vigio…
         </p>
       </div>
     );
@@ -90,6 +91,7 @@ export default function ScanPage() {
   // ESTADO 1: PLACA NO ACTIVADA / RECIÉN FABRICADA
   // =========================================================================
   if (isUnactivated) {
+    if (deviceData?.estado === 'fabricada') return <ProductActivationWelcome token={code} productType={deviceData.tipo_producto} user={user} />;
     return <div className="min-h-[70vh] flex items-center justify-center p-6"><div className="max-w-md text-center space-y-4"><h1 className="text-2xl font-bold">Esta placa no tiene información disponible</h1><p className="text-zinc-400">El dueño puede completar sus datos desde su panel Vigio.</p></div></div>;
   }
 

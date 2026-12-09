@@ -33,7 +33,6 @@ export default function VigioAdminMasterPage() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState('');
-  const [deleteBatch, setDeleteBatch] = useState('');
   const deleting = useRef(false);
   const requestVersion = useRef(0);
   const generating = useRef(false);
@@ -97,48 +96,27 @@ export default function VigioAdminMasterPage() {
       if (err.status === 401) { setIsAuthenticated(false); setDevices([]); setSelectedIds([]); setLoginError(err.message); }
     } finally { generating.current = false; setIsGenerating(false); }
   };
-  const deleteDevices = async rows => {
+  const resetDevices = async rows => {
     if (deleting.current || generating.current || fetching.current || !rows.length) return;
-    const detail = rows.length === 1 ? `la placa ${rows[0].token}` : `${rows.length} placas seleccionadas`;
-    if (!window.confirm(`¿Eliminar definitivamente ${detail} de la base de datos?\n\nTambién se eliminarán sus perfiles vinculados y los enlaces NFC/QR dejarán de funcionar. Esta acción no se puede deshacer.`)) return;
-    deleting.current = true; setIsDeleting(true); setDeleteMessage(''); setNotice('');
-    const version = ++requestVersion.current;
-    try {
-      const { count, deletedIds } = await adminApi('delete', { ids: rows.map(row => row.id) });
-      if (version !== requestVersion.current) return;
-      setDevices(items => items.filter(item => !deletedIds.includes(item.id)));
-      setSelectedIds(ids => ids.filter(id => !rows.some(row => row.id === id)));
-      setDeleteMessage(`${count} placa(s) eliminada(s) de Supabase.`); setLastUpdated(new Date());
-    } catch (err) {
-      setNotice(err.message + ' Actualiza el inventario antes de volver a intentar.');
-      if (err.status === 401) { setIsAuthenticated(false); setDevices([]); setSelectedIds([]); setLoginError(err.message); }
-    } finally {
-      deleting.current = false; setIsDeleting(false);
-    }
-  };
-  const toggleSelection = id => setSelectedIds(ids => ids.includes(id) ? ids.filter(value => value !== id) : ids.length < 500 ? [...ids, id] : ids);
-  const deleteScope = async (all = false) => {
-    if (deleting.current || generating.current || fetching.current) return;
-    const rows = all ? devices : devices.filter(d => d.lote === deleteBatch);
-    if (!rows.length) return;
-    const expected = all ? 'BORRAR TODO' : deleteBatch;
-    const confirmation = window.prompt(`Vas a borrar ${all ? 'TODO el inventario' : `el lote completo ${deleteBatch}`} (${rows.length} placas en la última actualización), incluyendo placas activadas y perfiles vinculados. Los enlaces NFC/QR dejarán de funcionar. No se borran cuentas de usuarios.\n\nEsta acción es irreversible y abarca todas las páginas, sin aplicar los filtros de búsqueda.\n\nEscribe ${expected} para confirmar:`);
+    const confirmation = window.prompt(`Restablecer ${rows.length} producto(s):\n${rows.map(row => row.token).join('\n')}\n\nSe borrarán sus perfiles y se desvincularán de sus dueños. Conservarán el enlace NFC/QR y el PIN, que podrá usarse otra vez. No se eliminan cuentas.\n\nEscribe RESTABLECER para confirmar:`);
     if (confirmation === null) return;
-    if (confirmation !== expected) { setNotice('La confirmación no coincide. No se borró nada.'); return; }
-    deleting.current = true; setIsDeleting(true); setNotice(''); setDeleteMessage('');
+    if (confirmation !== 'RESTABLECER') { setNotice('La confirmación no coincide. No se cambió nada.'); return; }
+    deleting.current = true; setIsDeleting(true); setDeleteMessage(''); setNotice('');
     ++requestVersion.current;
     let success = false;
     try {
-      const { count } = await adminApi(all ? 'delete-all' : 'delete-batch', { batch: deleteBatch, confirmation });
-      setDevices(items => all ? [] : items.filter(d => d.lote !== deleteBatch));
-      setSelectedIds([]); setDeleteBatch(''); setDeleteMessage(`${count} placa(s) eliminada(s) de Supabase.`);
-      success = true;
+      const { count, resetIds } = await adminApi('reset', { ids: rows.map(row => row.id), confirmation });
+      setDevices(items => items.map(item => resetIds.includes(item.id) ? { ...item, estado: 'fabricada', fecha_activacion: null, perfiles_vigio: null } : item));
+      setSelectedIds([]);
+      setDeleteMessage(`${count} producto(s) restablecido(s). Conservan su enlace y PIN y están listos para activarse nuevamente.`);
+      setLastUpdated(new Date()); success = true;
     } catch (err) {
       setNotice(err.message + ' Actualiza el inventario antes de reintentar.');
       if (err.status === 401) { setIsAuthenticated(false); setDevices([]); setSelectedIds([]); setLoginError(err.message); }
     } finally { deleting.current = false; setIsDeleting(false); }
     if (success) await fetchDevices();
   };
+  const toggleSelection = id => setSelectedIds(ids => ids.includes(id) ? ids.filter(value => value !== id) : ids.length < 500 ? [...ids, id] : ids);
   const exportToCSV = (packaging = false) => {
     const url = URL.createObjectURL(new Blob([packaging ? inventoryCsv(filteredDevices, true) : supplierCsv(filteredDevices)], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a'); link.href = url;
@@ -438,24 +416,12 @@ export default function VigioAdminMasterPage() {
             <button disabled={!visibleDevices.length || loading || isDeleting} onClick={() => setSelectedIds(ids => [...new Set([...ids, ...visibleDevices.map(d => d.id)])].slice(0, 500))} className="px-4 py-3 rounded-xl bg-white/10 disabled:opacity-40">Seleccionar página ({visibleDevices.length})</button>
             <button disabled={!filteredDevices.length || loading || isDeleting} onClick={() => setSelectedIds(filteredDevices.slice(0, 500).map(d => d.id))} className="px-4 py-3 rounded-xl bg-white/10 disabled:opacity-40">Seleccionar resultados ({Math.min(500, filteredDevices.length)}{filteredDevices.length > 500 ? ' de ' + filteredDevices.length : ''})</button>
             <span className="text-zinc-400">{selectedIds.length} seleccionadas · máximo 500. Cambiar filtros limpia la selección.</span>
-            <button disabled={!selectedIds.length || loading || isDeleting || isGenerating} onClick={() => deleteDevices(activeDevices.filter(d => selectedIds.includes(d.id)))} className="px-4 py-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 disabled:opacity-40">
-              {isDeleting ? 'Eliminando…' : `Eliminar seleccionadas (${selectedIds.length})`}
+            <button disabled={!selectedIds.length || loading || isDeleting || isGenerating} onClick={() => resetDevices(activeDevices.filter(d => selectedIds.includes(d.id)))} className="px-4 py-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 disabled:opacity-40">
+              {isDeleting ? 'Restableciendo…' : `Restablecer seleccionadas (${selectedIds.length})`}
             </button>
             <button disabled={!selectedIds.length || isDeleting} onClick={() => setSelectedIds([])} className="text-zinc-400 disabled:opacity-40">Limpiar selección</button>
           </div>
           {deleteMessage && <p role="status" className="text-sm text-emerald-300">{deleteMessage}</p>}
-          <div className="p-4 rounded-xl border border-red-500/30 space-y-3">
-            <p className="text-sm font-semibold">Borrar un lote completo o todo el inventario</p>
-            <p className="text-xs text-zinc-400">Incluye todas las páginas y placas activadas, aunque estén ocultas por los filtros. También borra sus perfiles vinculados.</p>
-            <div className="flex flex-wrap gap-3">
-              <select aria-label="Lote completo para borrar" disabled={isDeleting} value={deleteBatch} onChange={e => setDeleteBatch(e.target.value)} className="px-4 py-3 rounded-xl bg-black text-sm">
-                <option value="">Elige un lote para borrar</option>
-                {[...new Set(activeDevices.map(d => d.lote).filter(Boolean))].sort().map(batch => <option key={batch} value={batch}>{batch} ({activeDevices.filter(d => d.lote === batch).length} placas)</option>)}
-              </select>
-              <button disabled={!deleteBatch || loading || isDeleting || isGenerating} onClick={() => deleteScope(false)} className="px-4 py-3 rounded-xl bg-red-500/15 text-red-300 disabled:opacity-40">Borrar lote completo</button>
-              <button disabled={!devices.length || loading || isDeleting || isGenerating} onClick={() => deleteScope(true)} className="px-4 py-3 rounded-xl bg-red-600 text-white disabled:opacity-40">Borrar todo el inventario ({devices.length})</button>
-            </div>
-          </div>
           {/* Tabla Responsive */}
           <div className="overflow-x-auto rounded-2xl border border-white/10">
             <table className="w-full text-left text-xs font-mono">
@@ -534,7 +500,7 @@ export default function VigioAdminMasterPage() {
                         >
                           Simular Escaneo →
                         </a>
-                        <button aria-label={`Eliminar placa ${d.token}`} disabled={loading || isDeleting || isGenerating} onClick={() => deleteDevices([d])} className="ml-2 px-3 py-1 rounded-lg bg-red-500/15 text-red-300 hover:bg-red-500/25 disabled:opacity-40">Eliminar</button>
+                        <button aria-label={`Restablecer producto ${d.token}`} disabled={loading || isDeleting || isGenerating} onClick={() => resetDevices([d])} className="ml-2 px-3 py-1 rounded-lg bg-red-500/15 text-red-300 hover:bg-red-500/25 disabled:opacity-40">Restablecer</button>
                       </td>
                     </tr>
                   );

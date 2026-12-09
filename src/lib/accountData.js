@@ -2,7 +2,7 @@ export function safeAccountReturn(value) {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return '/panel';
   try {
     const url = new URL(value, 'https://vigio.local');
-    if (url.origin !== 'https://vigio.local' || !/^\/(panel|mi-cuenta|panel-mascota|panel-kids|p\/[a-zA-Z0-9_-]{6,50}|scan\/[a-zA-Z0-9_-]{6,50})$/.test(url.pathname)) return '/panel';
+    if (url.origin !== 'https://vigio.local' || !/^\/(panel|mi-cuenta|panel-mascota|panel-kids|activar\/[a-zA-Z0-9_-]{6,50}|p\/[a-zA-Z0-9_-]{6,50}|scan\/[a-zA-Z0-9_-]{6,50})$/.test(url.pathname)) return '/panel';
     return url.pathname + url.search;
   } catch { return '/mi-cuenta'; }
 }

@@ -24,6 +24,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    // Keep local development and preview visits out of production analytics.
+    if (['vigio.cl', 'www.vigio.cl'].includes(window.location.hostname)) {
+      const metricoolScript = document.createElement('script');
+      metricoolScript.src = 'https://tracker.metricool.com/resources/be.js';
+      metricoolScript.async = true;
+      metricoolScript.onload = function () {
+        if (window.beTracker && typeof window.beTracker.t === 'function') {
+          window.beTracker.t({ hash: '1ad1f10d22e6349a1164c22bb04be438' });
+        }
+      };
+      document.head.appendChild(metricoolScript);
+    }
+  </script>
 </head>
 
 <body class="bg-[#fbf6ee] text-[#12141a]">

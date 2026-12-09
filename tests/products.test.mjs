@@ -1,10 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { applyPromotion } from '../src/lib/pricing.js';
 
 const catalog = JSON.parse(readFileSync(new URL('../src/data/products.json', import.meta.url), 'utf8'));
 const { categories, products } = catalog;
 const byId = new Map(products.map(p => [p.id, p]));
+
+test('individual prices stay at the agreed price without a December promotion', () => {
+  for (const id of ['placa-nfc-negra', 'placa-nfc-azul', 'pulsera-nfc']) {
+    const product = byId.get(id);
+    assert.equal(product.price, 14990);
+    assert.equal(product.regularPrice, undefined);
+    assert.equal(product.promotion, undefined);
+    assert.equal(applyPromotion(product, '2026-12-15T12:00:00-03:00').price, 14990);
+    assert.equal(applyPromotion(product, '2027-01-01T00:00:00-03:00').price, 14990);
+  }
+});
 
 test('product ids are unique, URL-safe and belong to a known category', () => {
   assert.equal(byId.size, products.length);
@@ -17,23 +29,23 @@ test('product ids are unique, URL-safe and belong to a known category', () => {
 
 test('catalog has the agreed products and launch prices', () => {
   const expected = {
-    'placa-nfc-negra': 12990, 'placa-nfc-azul': 12990, 'pulsera-nfc': 12990,
-    'pack-duo': 22990, 'pack-familia': 43990, 'pack-manada': 62990,
+    'placa-nfc-negra': 14990, 'placa-nfc-azul': 14990, 'pulsera-nfc': 14990,
+    'pack-duo': 24990, 'pack-familia': 44990, 'pack-manada': 62910,
   };
   assert.deepEqual(Object.fromEntries(products.map(p => [p.id, p.price])), expected);
 });
 
 test('pack savings and per-unit prices match the commercial offer', () => {
   const offer = {
-    'pack-duo': { regular: 25980, savings: 2990, unit: 11495 },
-    'pack-familia': { regular: 51960, savings: 7970, unit: 10998 },
-    'pack-manada': { regular: 77940, savings: 14950, unit: 10498 },
+    'pack-duo': { regular: 29980, savings: 4990, unit: 12495 },
+    'pack-familia': { regular: 59960, savings: 14970, unit: 11247.5 },
+    'pack-manada': { regular: 89940, savings: 27030, unit: 10485 },
   };
   for (const [id, o] of Object.entries(offer)) {
     const p = byId.get(id);
     assert.equal(p.regularPrice, o.regular, id);
     assert.equal(p.regularPrice - p.price, o.savings, id);
-    assert.equal(Math.round(p.price / p.units), o.unit, id);
+    assert.equal(p.price / p.units, o.unit, id);
   }
   assert.equal(byId.get('pack-duo').freeShipping, false);
   assert.equal(byId.get('pack-familia').freeShipping, true);

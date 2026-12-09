@@ -31,8 +31,12 @@ antigravity.config.json
 mcp_config.json
 
 .vercel
+backups.local/
 .env*
 supabase/.temp/
 
 # Fotogramas fuente locales de la campaña; el sitio utiliza solo los archivos finales optimizados.
 public/videos/vigio-campana/scene-*.png
+
+# Archivos de trabajo y renders de video (pueden contener capturas privadas)
+output/

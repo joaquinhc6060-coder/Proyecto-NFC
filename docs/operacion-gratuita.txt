@@ -1,0 +1,57 @@
+Vigio: correcciones de producción del 7 de diciembre de 2026
+
+No se contrataron planes ni complementos de pago.
+
+Perfiles: la API anónima de Supabase ya no puede enumerar perfiles.
+Los usuarios autenticados solo pueden leer filas propias. Las actualizaciones
+siguen pasando por las funciones RPC existentes que comprueban el propietario.
+Las fichas NFC públicas siguen usando /api/vigio-scan y su proyección limitada.
+Migración reproducible: supabase/production_privacy_storage_hardening.sql.
+
+Audios: se agregó permiso de borrado limitado a la carpeta del usuario en
+vigio-audios. Se probó que otra cuenta no puede borrar esos archivos.
+Las fotos sustituidas también se limpian después de guardar el nuevo perfil.
+
+Correo de cuentas: Send Email Hook de Supabase -> /api/vigio-auth-email -> Resend.
+Reutiliza el remitente y la clave de Resend ya configurados en Vercel.
+El webhook exige firma Standard Webhooks válida, verifica antigüedad y usa
+idempotencia para reintentos. Admite los dos destinatarios del cambio seguro
+de correo. La prueba real de Supabase usó delivered@resend.dev, sin mensajes
+a clientes. La URL principal de Auth es https://vigio.cl. Se conservó la
+configuración de inicio de sesión y confirmación automática existente.
+El límite de solicitudes de correo es 10 por hora, además de los límites
+propios de Supabase y del plan actual de Resend.
+
+Respaldos gratuitos:
+- Crear: npm run backup
+- Verificar descifrado y checksums de archivos: npm run backup:verify
+- Carpeta privada excluida de Git y Vercel: backups.local/
+- Tarea de Windows: Vigio-Backup-Diario, diariamente a las 21:00.
+- Incluye datos de todas las tablas públicas, usuarios e identidades de Auth,
+  metadatos de Storage, archivos descargados y metadatos del esquema público.
+- Cifrado AES-256-GCM; la clave se protege con Windows DPAPI para esta cuenta.
+- Requiere este computador encendido, sesión de Windows, internet y las
+  credenciales locales vigentes. Ejecuta la tarea pendiente al estar disponible.
+- No es un respaldo externo ni una restauración automática completa del
+  servicio: perder este equipo o la cuenta de Windows puede impedir recuperar
+  estos archivos. No se probó una restauración sobre la base de producción.
+  Para recuperar datos se debe descifrar con esta cuenta y preparar una
+  restauración controlada desde la copia conservada, respetando relaciones
+  de tablas y cargando los archivos en Storage. No reemplazar datos activos
+  sin comparar primero la copia y la base vigente.
+
+Carrito: la cotización incluye nombre, correo, teléfono y dirección/comuna.
+La navegación a WhatsApp ya no confunde el retorno null de noopener con un
+bloqueo del navegador.
+
+Rendimiento: páginas separadas en cargas diferidas, bibliotecas en archivos
+independientes y herramientas de depuración retiradas de la entrada pública.
+Video didáctico optimizado de 12.534.380 a 1.066.686 bytes.
+Dependencias actualizadas dentro de las versiones compatibles; npm audit sin
+vulnerabilidades reportadas al verificar. Se agregaron pruebas del correo.
+
+Se conservan los límites y posibles pausas del plan gratuito de Supabase.
+Los respaldos locales no equivalen a los respaldos administrados de Pro.
+La revisión visual en navegador no se pudo ejecutar porque el host de acceso
+al navegador no estaba disponible; sí se verificaron compilación, pruebas,
+APIs de producción, aislamiento de cuentas, Storage y correo real de prueba.
